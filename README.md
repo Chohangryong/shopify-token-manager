@@ -6,37 +6,36 @@ Shopify Dev Dashboard(신 방식) Custom App의 GraphQL 토큰을 관리하는 W
 - GraphQL API로 앱 권한(scope) 조회
 - 토큰 만료 상태 실시간 표시
 
-## Windows 설치 방법
+## Windows 실행 방법
 
-### 1. Python 설치
+### 방법 1: EXE 실행 (권장, Python 설치 불필요)
+
+1. GitHub [Releases](https://github.com/Chohangryong/shopify-token-manager/releases) 에서 `ShopifyTokenManager.exe` 다운로드
+2. 더블클릭으로 실행
+
+### 방법 2: Python으로 직접 실행
 
 1. https://www.python.org/downloads/ 에서 **Python 3.11 이상** 다운로드
 2. 설치 시 **"Add Python to PATH"** 반드시 체크
-3. 설치 완료 후 명령 프롬프트(cmd)에서 확인:
+3. 프로그램 다운로드:
    ```
-   python --version
+   git clone https://github.com/Chohangryong/shopify-token-manager.git
+   cd shopify-token-manager
+   ```
+   또는 GitHub에서 **Code → Download ZIP** 후 압축 해제
+4. 의존성 설치 + 실행:
+   ```
+   pip install -r requirements.txt
+   python main.py
    ```
 
-### 2. 프로그램 다운로드
+### EXE 직접 빌드 (개발자용)
 
+Windows 명령 프롬프트에서:
 ```
-git clone https://github.com/Chohangryong/shopify-token-manager.git
-cd shopify-token-manager
+build.bat
 ```
-
-또는 GitHub에서 **Code → Download ZIP** 후 압축 해제
-
-### 3. 의존성 설치
-
-```
-pip install -r requirements.txt
-```
-
-### 4. 실행
-
-```
-python main.py
-```
+→ `dist\ShopifyTokenManager.exe` 생성
 
 ## 사용 방법
 
@@ -88,6 +87,7 @@ shopify-token-manager/
 ├── token_store.py       # 설정 저장/로드
 ├── config.json          # 설정 파일 (자동 생성, git 미추적)
 ├── requirements.txt     # Python 의존성
+├── build.bat            # Windows EXE 빌드 스크립트
 └── Shopify_Scope_Guide.pptx  # 앱 권한 설정 가이드
 ```
 
