@@ -1,9 +1,13 @@
 from datetime import datetime, timedelta
 
 import requests
+import urllib3
 
 
-def request_token(shop: str, client_id: str, client_secret: str) -> dict:
+def request_token(shop: str, client_id: str, client_secret: str, verify_ssl: bool = True) -> dict:
+    if not verify_ssl:
+        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
     url = f"https://{shop}.myshopify.com/admin/oauth/access_token"
     data = {
         "grant_type": "client_credentials",
@@ -11,7 +15,7 @@ def request_token(shop: str, client_id: str, client_secret: str) -> dict:
         "client_secret": client_secret,
     }
 
-    resp = requests.post(url, data=data, timeout=30)
+    resp = requests.post(url, data=data, timeout=30, verify=verify_ssl)
 
     if resp.status_code == 403:
         body = resp.json() if resp.headers.get("content-type", "").startswith("application/json") else {}

@@ -51,7 +51,14 @@ class App(tk.Tk):
             row=3, column=1, sticky="w", pady=2
         )
 
-        ttk.Button(settings, text="저장", command=self._save_settings).grid(row=4, column=1, sticky="e", pady=(5, 0))
+        self.disable_ssl_var = tk.BooleanVar(value=False)
+        ttk.Checkbutton(
+            settings,
+            text="SSL 검증 비활성화 (회사 프록시/Megapi 환경에서 체크)",
+            variable=self.disable_ssl_var,
+        ).grid(row=4, column=0, columnspan=3, sticky="w", pady=(5, 0))
+
+        ttk.Button(settings, text="저장", command=self._save_settings).grid(row=5, column=1, sticky="e", pady=(5, 0))
         settings.columnconfigure(1, weight=1)
 
         # --- 토큰 상태 영역 ---
@@ -99,6 +106,7 @@ class App(tk.Tk):
         self.client_id_var.set(self.config_data.get("client_id", ""))
         self.secret_var.set(self.config_data.get("client_secret", ""))
         self.version_var.set(self.config_data.get("api_version", "2026-04"))
+        self.disable_ssl_var.set(self.config_data.get("disable_ssl", False))
 
     def _toggle_secret(self):
         self.secret_visible = not self.secret_visible
@@ -109,6 +117,7 @@ class App(tk.Tk):
         self.config_data["client_id"] = self.client_id_var.get().strip()
         self.config_data["client_secret"] = self.secret_var.get().strip()
         self.config_data["api_version"] = self.version_var.get()
+        self.config_data["disable_ssl"] = self.disable_ssl_var.get()
         save_config(self.config_data)
         self._log("설정 저장 완료")
 
@@ -153,9 +162,11 @@ class App(tk.Tk):
 
         self._log("토큰 발급 요청 중...")
 
+        verify_ssl = not self.disable_ssl_var.get()
+
         def _do():
             try:
-                result = request_token(shop, client_id, client_secret)
+                result = request_token(shop, client_id, client_secret, verify_ssl=verify_ssl)
                 self.config_data["access_token"] = result["access_token"]
                 self.config_data["expires_at"] = result["expires_at"]
                 self.config_data["scope"] = result.get("scope", "")
@@ -163,6 +174,7 @@ class App(tk.Tk):
                 self.config_data["client_id"] = client_id
                 self.config_data["client_secret"] = client_secret
                 self.config_data["api_version"] = self.version_var.get()
+                self.config_data["disable_ssl"] = self.disable_ssl_var.get()
                 save_config(self.config_data)
                 self.after(0, lambda: self._log(f"토큰 발급 성공 (expires_in: {result.get('expires_in', '?')})"))
                 self.after(0, self._update_status)
@@ -187,10 +199,11 @@ class App(tk.Tk):
             return
 
         self._log("토큰 검증 중...")
+        verify_ssl = not self.disable_ssl_var.get()
 
         def _do():
             try:
-                shop_name = test_token(shop, version, token)
+                shop_name = test_token(shop, version, token, verify_ssl=verify_ssl)
                 self.after(0, lambda: self._log(f"토큰 유효 — 스토어: {shop_name}"))
             except ValueError as e:
                 self.after(0, lambda: self._log(f"토큰 무효: {e}"))
@@ -211,10 +224,11 @@ class App(tk.Tk):
             return
 
         self._log("권한 조회 중...")
+        verify_ssl = not self.disable_ssl_var.get()
 
         def _do():
             try:
-                scopes = query_scopes(shop, version, token)
+                scopes = query_scopes(shop, version, token, verify_ssl=verify_ssl)
                 self.after(0, lambda: self._display_scopes(scopes))
                 self.after(0, lambda: self._log(f"scope 조회 완료 ({len(scopes)}개 권한)"))
             except ValueError as e:
